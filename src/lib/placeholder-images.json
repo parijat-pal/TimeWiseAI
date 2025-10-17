@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "schedule-placeholder",
+      "description": "An abstract representation of a schedule",
+      "imageUrl": "https://picsum.photos/seed/schedule/512/512",
+      "imageHint": "abstract schedule"
+    }
+  ]
 }

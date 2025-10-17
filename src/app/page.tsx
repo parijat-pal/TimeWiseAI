@@ -1,3 +1,9 @@
+import { TimeWiseAI } from "@/components/timewise-ai";
+
 export default function Home() {
-  return <></>;
+  return (
+    <div className="bg-background">
+      <TimeWiseAI />
+    </div>
+  );
 }
