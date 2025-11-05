@@ -30,6 +30,7 @@ const timeSlots = [
 
 const slotToGridRow = (time: string): number => {
   const index = timeSlots.indexOf(time);
+  if (index === -1) return -1; // Return -1 if time is not found
   return index + 1; // +1 because grid rows are 1-based
 };
 
@@ -157,6 +158,7 @@ export function ScheduleView({ schedule, preferences, isLoading }: ScheduleViewP
 
             const startRow = slotToGridRow(item.startTime);
             const endRow = slotToGridRow(item.endTime);
+            if (startRow === -1 || endRow === -1) return null;
             
             // Handle wrap-around case
             if (startRow > endRow) {
@@ -198,10 +200,11 @@ export function ScheduleView({ schedule, preferences, isLoading }: ScheduleViewP
           {/* Schedule Blocks */}
           {schedule.map((item) => {
             const dayIndex = dayNames.indexOf(item.day);
-            if (dayIndex === -1) return null;
+            if (dayIndex === -1) return null; // Don't render if day is not in the current week view
 
             const startRow = slotToGridRow(item.startTime);
             const endRow = slotToGridRow(item.endTime);
+            if (startRow === -1 || endRow === -1) return null; // Don't render if times are invalid
 
             // Handle wrap-around case
             if (startRow > endRow) {

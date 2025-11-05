@@ -29,6 +29,7 @@ const GenerateInitialScheduleInputSchema = z.object({
     })
   ).describe('A list of user preferences, representing fixed, recurring events that should not be scheduled over.'),
   currentDateTime: z.string().describe("The current date and time in 'Day, YYYY-MM-DD HH:mm' format (e.g., Thursday, 2024-07-25 15:30)."),
+  availableDaysForScheduling: z.array(z.string()).describe('An explicit list of day names (e.g., ["Thursday", "Friday", "Saturday", "Sunday"]) that are valid targets for scheduling. You MUST ONLY schedule tasks on these days.'),
 });
 export type GenerateInitialScheduleInput = z.infer<typeof GenerateInitialScheduleInputSchema>;
 
@@ -52,12 +53,14 @@ const generateInitialSchedulePrompt = ai.definePrompt({
   name: 'generateInitialSchedulePrompt',
   input: {schema: GenerateInitialScheduleInputSchema},
   output: {schema: GenerateInitialScheduleOutputSchema},
-  prompt: `You are an AI timetable scheduler. Your goal is to generate a conflict-free weekly schedule (Monday to Sunday) based on a list of tasks and fixed preferences provided by the user.
+  prompt: `You are an AI timetable scheduler. Your goal is to generate a conflict-free weekly schedule based on a list of tasks and fixed preferences provided by the user.
 
-  **MOST IMPORTANT RULE: The current date and time is {{currentDateTime}}. You CANNOT schedule anything before this exact moment. All scheduled tasks MUST start at or after this time. Do not schedule tasks on days that have already passed. For today, do not schedule tasks at times earlier than the current time.**
+  **RULE 1: YOU MUST ONLY SCHEDULE TASKS ON THE FOLLOWING DAYS: {{#each availableDaysForScheduling}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}. DO NOT schedule tasks on any other day.**
+  
+  **RULE 2: The current date and time is {{currentDateTime}}. You CANNOT schedule anything before this exact moment. All scheduled tasks MUST start at or after this time. For today, do not schedule tasks at times earlier than the current time.**
 
   **CRITICAL INSTRUCTIONS:**
-  1. You must create a schedule for the current week, from Monday to Sunday, starting from the current moment: **{{currentDateTime}}**.
+  1. Adhere strictly to RULE 1 and RULE 2. No exceptions.
   2. The user has provided a list of tasks, each with a name, priority, an optional deadline, and a required duration in hours.
   3. The user has also provided a list of preferences. These are FIXED, RECURRING events (like meals or workouts). You MUST NOT schedule any tasks during these preference time slots.
   4. Schedule tasks at any time of day (00:00 to 23:59), but AVOID the times blocked by user preferences and times in the past.
@@ -78,7 +81,8 @@ const generateInitialSchedulePrompt = ai.definePrompt({
   - **Task:** "{{name}}", **Priority:** {{priority}}, **Duration:** {{duration}} hours{{#if deadline}}, **Deadline:** {{deadline}}{{/if}}
   {{/each}}
 
-  Now, generate an optimized and conflict-free schedule starting from today, {{currentDateTime}}, respecting all rules. Return the schedule as a valid JSON object matching the output schema.
+  Now, generate an optimized and conflict-free schedule starting from today, {{currentDateTime}}, respecting all rules. Remember, you can only schedule on these days: {{#each availableDaysForScheduling}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}.
+  Return the schedule as a valid JSON object matching the output schema.
   `,
 });
 
