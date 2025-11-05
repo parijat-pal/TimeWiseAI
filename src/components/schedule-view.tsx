@@ -15,15 +15,22 @@ type ScheduleViewProps = {
   isLoading: boolean;
 };
 
-const timeSlots = Array.from({ length: 24 * 2 }, (_, i) => {
+const allTimeSlots = Array.from({ length: 24 * 2 }, (_, i) => {
   const hour = Math.floor(i / 2);
   const minute = i % 2 === 0 ? '00' : '30';
   return `${hour.toString().padStart(2, '0')}:${minute}`;
-}); // 00:00 to 23:30 in 30-min intervals
+});
+
+// Reorder time slots to start from 06:00 and end at 05:30
+const sixAmIndex = allTimeSlots.indexOf('06:00');
+const timeSlots = [
+  ...allTimeSlots.slice(sixAmIndex),
+  ...allTimeSlots.slice(0, sixAmIndex),
+];
 
 const slotToGridRow = (time: string): number => {
-  const [hour, minute] = time.split(':').map(Number);
-  return hour * 2 + (minute / 30) + 1;
+  const index = timeSlots.indexOf(time);
+  return index + 1; // +1 because grid rows are 1-based
 };
 
 export function ScheduleView({ schedule, preferences, isLoading }: ScheduleViewProps) {
@@ -150,6 +157,30 @@ export function ScheduleView({ schedule, preferences, isLoading }: ScheduleViewP
 
             const startRow = slotToGridRow(item.startTime);
             const endRow = slotToGridRow(item.endTime);
+            
+            // Handle wrap-around case
+            if (startRow > endRow) {
+              return <>
+                <PreferenceBlock
+                  key={`${item.id}-${idx}-part1`}
+                  item={item}
+                  style={{
+                    gridColumnStart: dayIndex + 2,
+                    gridRowStart: startRow + 1,
+                    gridRowEnd: timeSlots.length + 2,
+                  }}
+                />
+                <PreferenceBlock
+                  key={`${item.id}-${idx}-part2`}
+                  item={item}
+                  style={{
+                    gridColumnStart: dayIndex + 2,
+                    gridRowStart: 2,
+                    gridRowEnd: endRow + 1,
+                  }}
+                />
+              </>;
+            }
 
             return (
               <PreferenceBlock
@@ -171,6 +202,30 @@ export function ScheduleView({ schedule, preferences, isLoading }: ScheduleViewP
 
             const startRow = slotToGridRow(item.startTime);
             const endRow = slotToGridRow(item.endTime);
+
+            // Handle wrap-around case
+            if (startRow > endRow) {
+               return <>
+                <ScheduleBlock
+                  key={`${item.id}-part1`}
+                  item={item}
+                  style={{
+                    gridColumnStart: dayIndex + 2,
+                    gridRowStart: startRow + 1,
+                    gridRowEnd: timeSlots.length + 2,
+                  }}
+                />
+                <ScheduleBlock
+                  key={`${item.id}-part2`}
+                  item={item}
+                  style={{
+                    gridColumnStart: dayIndex + 2,
+                    gridRowStart: 2,
+                    gridRowEnd: endRow + 1,
+                  }}
+                />
+              </>;
+            }
 
             return (
               <ScheduleBlock
