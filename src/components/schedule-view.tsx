@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo } from 'react';
+import { startOfWeek, addDays, format, isToday } from 'date-fns';
 import type { ScheduleItem } from "@/lib/types";
 import { ScheduleBlock } from "./schedule-block";
 import { cn } from '@/lib/utils';
@@ -11,7 +12,6 @@ type ScheduleViewProps = {
   isLoading: boolean;
 };
 
-const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const timeSlots = Array.from({ length: 17 * 2 }, (_, i) => {
   const hour = 7 + Math.floor(i / 2);
   const minute = i % 2 === 0 ? '00' : '30';
@@ -27,6 +27,16 @@ const slotToGridRow = (time: string): number => {
 
 export function ScheduleView({ schedule, isLoading }: ScheduleViewProps) {
   
+  const { weekDates, dayNames } = useMemo(() => {
+    const today = new Date();
+    const startOfTheWeek = startOfWeek(today, { weekStartsOn: 1 }); // weekStartsOn: 1 for Monday
+    const dates = Array.from({ length: 7 }).map((_, i) => addDays(startOfTheWeek, i));
+    return {
+      weekDates: dates,
+      dayNames: dates.map(date => format(date, 'EEEE')),
+    };
+  }, []);
+
   const gridStyle = useMemo(() => ({
     gridTemplateRows: `auto repeat(${timeSlots.length}, 35px)`,
     gridTemplateColumns: '60px repeat(7, 1fr)',
@@ -42,7 +52,7 @@ export function ScheduleView({ schedule, isLoading }: ScheduleViewProps) {
       <div className='overflow-auto h-full'>
         <div className="grid relative" style={gridStyle}>
           {/* Top-left empty corner */}
-          <div className="col-start-1 row-start-1 sticky top-0 bg-background z-10"></div>
+          <div className="col-start-1 row-start-1 sticky top-0 bg-background z-20"></div>
           
           {/* Time column */}
           {timeSlots.map((time, index) => (
@@ -56,19 +66,28 @@ export function ScheduleView({ schedule, isLoading }: ScheduleViewProps) {
           ))}
 
           {/* Day columns headers */}
-          {days.map((day, index) => (
-            <div
-              key={day}
-              className="col-start-2 text-center font-semibold py-2 sticky top-0 bg-background z-10 border-b"
-              style={{ gridColumnStart: index + 2 }}
-            >
-              <span className="hidden md:inline">{day}</span>
-              <span className="md:hidden">{day.substring(0,3)}</span>
-            </div>
-          ))}
+          {weekDates.map((date, index) => {
+            const dayName = dayNames[index];
+            return (
+              <div
+                key={dayName}
+                className="col-start-2 text-center py-2 sticky top-0 bg-background z-20 border-b"
+                style={{ gridColumnStart: index + 2 }}
+              >
+                <span className="text-sm text-muted-foreground md:hidden">{format(date, 'EEE')}</span>
+                <span className="text-sm text-muted-foreground hidden md:inline">{dayName}</span>
+                <p className={cn(
+                  "text-xl md:text-2xl font-bold",
+                  isToday(date) && "text-primary"
+                )}>
+                  {format(date, 'd')}
+                </p>
+              </div>
+            );
+          })}
           
           {/* Grid cells */}
-          {days.map((day, dayIndex) => 
+          {dayNames.map((day, dayIndex) => 
             timeSlots.map((time, timeIndex) => {
               const slotId = `${day}_${time}`;
               return (
@@ -90,7 +109,7 @@ export function ScheduleView({ schedule, isLoading }: ScheduleViewProps) {
 
           {/* Schedule Blocks */}
           {schedule.map((item) => {
-            const dayIndex = days.indexOf(item.day);
+            const dayIndex = dayNames.indexOf(item.day);
             if (dayIndex === -1) return null;
 
             const startRow = slotToGridRow(item.startTime);
