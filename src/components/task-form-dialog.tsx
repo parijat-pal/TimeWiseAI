@@ -141,7 +141,7 @@ export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenera
                 )} />
                 <div className="grid grid-cols-2 gap-4">
                     <FormField control={form.control} name="duration" render={({ field }) => (
-                        <FormItem><FormLabel>Duration (hours)</FormLabel><FormControl><Input type="number" step="0.5" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Duration</FormLabel><FormControl><Input type="number" step="0.5" {...field} /></FormControl><FormMessage /></FormItem>
                     )} />
                     <FormField control={form.control} name="deadline" render={({ field }) => (
                         <FormItem><FormLabel>Deadline (Optional)</FormLabel>

@@ -52,9 +52,9 @@ const generateInitialSchedulePrompt = ai.definePrompt({
   output: {schema: GenerateInitialScheduleOutputSchema},
   prompt: `You are an AI timetable scheduler that generates conflict-free timetables optimized for user inputs.
 
-  Consider the following tasks with their durations, deadlines, importance, and availability:
+  Consider the following tasks with their durations in hours, deadlines, importance, and availability:
   {{#each tasks}}
-  - Task: {{name}}, Duration: {{duration}} hours, Deadline: {{deadline}}, Importance: {{importance}}, Availability: {{availability}}
+  - Task: {{name}}, Duration: {{duration}}, Deadline: {{deadline}}, Importance: {{importance}}, Availability: {{availability}}
   {{/each}}
 
   Generate an optimized schedule that respects deadlines, maximizes importance-weighted task completion, and adheres to availability.
