@@ -8,7 +8,6 @@ import { Header } from "@/components/header";
 import { ScheduleView } from "@/components/schedule-view";
 import { TaskSidebar } from "@/components/task-sidebar";
 import { MainContent } from "@/components/main-content";
-import { AppWrapper } from "@/components/app-wrapper";
 
 const initialPreferences: Preference[] = [
   { id: crypto.randomUUID(), name: 'Lunch', days: ['Daily'], startTime: '12:00', endTime: '13:00' },
@@ -56,7 +55,7 @@ export function TimeWiseAI() {
   };
 
   return (
-    <AppWrapper>
+    <div className="flex h-screen bg-background text-foreground">
       <TaskSidebar 
         tasks={tasks}
         onTasksUpdate={handleUpdateTasks}
@@ -74,6 +73,6 @@ export function TimeWiseAI() {
           isLoading={isLoading}
         />
       </MainContent>
-    </AppWrapper>
+    </div>
   );
 }
