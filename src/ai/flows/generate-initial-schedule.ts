@@ -50,7 +50,7 @@ const generateInitialSchedulePrompt = ai.definePrompt({
   1. Today's date is {{currentDate}}. You MUST NOT schedule any tasks on days that have already passed in the current week. The schedule must start from today and continue until Sunday.
   2. You must create a schedule for the current week, from Monday to Sunday.
   3. The user has provided a list of tasks, each with a name, priority, an optional deadline, and a required duration in hours.
-  4. Schedule tasks between 8:00 AM and 10:00 PM.
+  4. Schedule tasks at any time of day (00:00 to 23:59).
   5. Higher priority tasks or tasks with closer deadlines should be scheduled first and given preference.
   6. The duration for each task is specified in hours. You must schedule a block of time equal to this duration. For example, a 2-hour task should be a single 2-hour block (e.g., 10:00 to 12:00).
   7. Ensure there are no overlapping tasks in the final schedule.

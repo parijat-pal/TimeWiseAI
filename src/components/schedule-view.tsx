@@ -13,17 +13,15 @@ type ScheduleViewProps = {
   isLoading: boolean;
 };
 
-const timeSlots = Array.from({ length: 17 * 2 }, (_, i) => {
-  const hour = 7 + Math.floor(i / 2);
+const timeSlots = Array.from({ length: 24 * 2 }, (_, i) => {
+  const hour = Math.floor(i / 2);
   const minute = i % 2 === 0 ? '00' : '30';
   return `${hour.toString().padStart(2, '0')}:${minute}`;
-}); // 7am to 11:30pm in 30-min intervals
+}); // 00:00 to 23:30 in 30-min intervals
 
 const slotToGridRow = (time: string): number => {
   const [hour, minute] = time.split(':').map(Number);
-  // Handle times outside the 7am-11:30pm range gracefully
-  if (hour < 7) return 1;
-  return (hour - 7) * 2 + (minute / 30) + 1;
+  return hour * 2 + (minute / 30) + 1;
 };
 
 export function ScheduleView({ schedule, isLoading }: ScheduleViewProps) {
