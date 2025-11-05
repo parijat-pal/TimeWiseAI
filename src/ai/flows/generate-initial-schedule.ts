@@ -20,7 +20,7 @@ const GenerateInitialScheduleInputSchema = z.object({
       duration: z.number().describe('The estimated duration in hours for the task.'),
     })
   ).describe('A list of tasks to schedule, with their name, deadlines, priority, and duration.'),
-  
+  currentDate: z.string().describe("The current date in 'Day, YYYY-MM-DD' format (e.g., Thursday, 2024-07-25)."),
 });
 export type GenerateInitialScheduleInput = z.infer<typeof GenerateInitialScheduleInputSchema>;
 
@@ -47,22 +47,23 @@ const generateInitialSchedulePrompt = ai.definePrompt({
   prompt: `You are an AI timetable scheduler. Your goal is to generate a conflict-free weekly schedule (Monday to Sunday) based on a list of tasks provided by the user.
 
   **CRITICAL INSTRUCTIONS:**
-  1. You must create a schedule for a standard week, from Monday to Sunday.
-  2. The user has provided a list of tasks, each with a name, priority, an optional deadline, and a required duration in hours.
-  3. Schedule tasks between 8:00 AM and 10:00 PM.
-  4. Higher priority tasks or tasks with closer deadlines should be scheduled first and given preference.
-  5. The duration for each task is specified in hours. You must schedule a block of time equal to this duration. For example, a 2-hour task should be a single 2-hour block (e.g., 10:00 to 12:00).
-  6. Ensure there are no overlapping tasks in the final schedule.
-  7. Try to schedule all tasks, but it's okay to leave some unscheduled if they don't fit.
-  8. Be logical with scheduling. Leave gaps between tasks and don't schedule tasks back-to-back unless it makes sense.
-  9. The output should be a list of scheduled blocks, each with the task name, day, start time, and end time.
+  1. Today's date is {{currentDate}}. You MUST NOT schedule any tasks on days that have already passed in the current week. The schedule must start from today and continue until Sunday.
+  2. You must create a schedule for the current week, from Monday to Sunday.
+  3. The user has provided a list of tasks, each with a name, priority, an optional deadline, and a required duration in hours.
+  4. Schedule tasks between 8:00 AM and 10:00 PM.
+  5. Higher priority tasks or tasks with closer deadlines should be scheduled first and given preference.
+  6. The duration for each task is specified in hours. You must schedule a block of time equal to this duration. For example, a 2-hour task should be a single 2-hour block (e.g., 10:00 to 12:00).
+  7. Ensure there are no overlapping tasks in the final schedule.
+  8. Try to schedule all tasks, but it's okay to leave some unscheduled if they don't fit.
+  9. Be logical with scheduling. Leave gaps between tasks and don't schedule tasks back-to-back unless it makes sense.
+  10. The output should be a list of scheduled blocks, each with the task name, day, start time, and end time.
 
   Here are the tasks to schedule:
   {{#each tasks}}
   - **Task:** "{{name}}", **Priority:** {{priority}}, **Duration:** {{duration}} hours{{#if deadline}}, **Deadline:** {{deadline}}{{/if}}
   {{/each}}
 
-  Now, generate an optimized and conflict-free schedule. Return the schedule as a valid JSON object matching the output schema.
+  Now, generate an optimized and conflict-free schedule starting from today, {{currentDate}}. Return the schedule as a valid JSON object matching the output schema.
   `,
 });
 

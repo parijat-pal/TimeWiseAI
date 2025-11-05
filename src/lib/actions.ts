@@ -3,6 +3,7 @@
 import { generateInitialSchedule, type GenerateInitialScheduleInput } from '@/ai/flows/generate-initial-schedule';
 import type { ScheduleItem, Task } from '@/lib/types';
 import { z } from 'zod';
+import { format } from 'date-fns';
 
 const scheduleItemSchema = z.object({
   taskName: z.string(),
@@ -17,6 +18,9 @@ const generateScheduleOutputSchema = z.object({
 
 export async function generateScheduleAction(data: { tasks: Task[] }): Promise<{ success: boolean; schedule?: ScheduleItem[]; error?: string }> {
   try {
+    // Get the current date and format it for the AI. Example: "Thursday, 2024-07-25"
+    const currentDate = format(new Date(), "eeee, yyyy-MM-dd");
+
     const aiInput: GenerateInitialScheduleInput = {
       tasks: data.tasks.map(task => ({
         name: task.name,
@@ -24,6 +28,7 @@ export async function generateScheduleAction(data: { tasks: Task[] }): Promise<{
         priority: task.priority,
         duration: task.duration,
       })),
+      currentDate: currentDate,
     };
     
     const result = await generateInitialSchedule(aiInput);
