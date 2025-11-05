@@ -70,7 +70,7 @@ export function TaskSidebar({ tasks, onTasksUpdate, onGenerateSchedule, isGenera
   };
 
   return (
-    <aside className="w-full md:w-96 flex flex-col border-r h-screen">
+    <aside className="w-96 flex-shrink-0 flex flex-col border-r h-screen">
       <header className="p-4 border-b">
         <div className="flex items-center gap-2">
           <Logo className="h-6 w-6 text-primary" />
