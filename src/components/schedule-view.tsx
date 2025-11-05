@@ -101,7 +101,7 @@ export function ScheduleView({ schedule, preferences, isLoading }: ScheduleViewP
           {timeSlots.map((time, index) => (
              (index % 2 === 0) && <div
               key={time}
-              className="row-start-2 text-right text-xs text-muted-foreground pr-2 relative -top-2"
+              className="text-right text-xs text-muted-foreground pr-2 relative -top-2"
               style={{ gridRow: index + 2 }}
             >
               {time.split(':')[0]}:00
