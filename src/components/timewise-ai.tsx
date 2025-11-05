@@ -8,6 +8,7 @@ import { Header } from "@/components/header";
 import { ScheduleView } from "@/components/schedule-view";
 import { TaskSidebar } from "@/components/task-sidebar";
 import { MainContent } from "@/components/main-content";
+import { EditScheduleBlockDialog } from "./edit-schedule-block-dialog";
 
 const initialPreferences: Preference[] = [
   { id: crypto.randomUUID(), name: 'Lunch', days: ['Daily'], startTime: '12:00', endTime: '13:00' },
@@ -20,6 +21,7 @@ export function TimeWiseAI() {
   const [preferences, setPreferences] = useState<Preference[]>(initialPreferences);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const [editingBlock, setEditingBlock] = useState<ScheduleItem | null>(null);
 
   const handleUpdateTasks = (newTasks: Task[]) => {
     setTasks(newTasks);
@@ -54,6 +56,22 @@ export function TimeWiseAI() {
     setIsLoading(false);
   };
 
+  const handleBlockClick = (item: ScheduleItem) => {
+    setEditingBlock(item);
+  };
+
+  const handleUpdateBlock = (updatedBlock: ScheduleItem) => {
+    setSchedule(schedule.map(b => b.id === updatedBlock.id ? updatedBlock : b));
+    setEditingBlock(null);
+    toast({ title: "Schedule Updated" });
+  };
+
+  const handleDeleteBlock = (blockId: string) => {
+    setSchedule(schedule.filter(b => b.id !== blockId));
+    setEditingBlock(null);
+    toast({ title: "Task Removed from Schedule", variant: "destructive" });
+  };
+
   return (
     <div className="flex h-screen bg-background text-foreground">
       <TaskSidebar 
@@ -71,8 +89,19 @@ export function TimeWiseAI() {
           schedule={schedule}
           preferences={preferences}
           isLoading={isLoading}
+          onBlockClick={handleBlockClick}
         />
       </MainContent>
+      {editingBlock && (
+        <EditScheduleBlockDialog
+          scheduleBlock={editingBlock}
+          onSave={handleUpdateBlock}
+          onDelete={handleDeleteBlock}
+          onRegenerate={() => { /* Implement regeneration logic */ }}
+          onOpenChange={(isOpen) => !isOpen && setEditingBlock(null)}
+          tasks={tasks}
+        />
+      )}
     </div>
   );
 }

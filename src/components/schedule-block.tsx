@@ -6,6 +6,7 @@ import type { ScheduleItem } from '@/lib/types';
 type ScheduleBlockProps = {
   item: ScheduleItem;
   style: CSSProperties;
+  onClick: () => void;
 };
 
 const themeColors = [
@@ -25,7 +26,7 @@ const stringToColorIndex = (str: string) => {
   return Math.abs(hash % themeColors.length);
 };
 
-export function ScheduleBlock({ item, style }: ScheduleBlockProps) {
+export function ScheduleBlock({ item, style, onClick }: ScheduleBlockProps) {
   const colorIndex = stringToColorIndex(item.taskName);
   
   if (colorIndex === -1) {
@@ -47,6 +48,7 @@ export function ScheduleBlock({ item, style }: ScheduleBlockProps) {
       style={blockStyle}
       className="m-px p-2 rounded-lg border text-sm overflow-hidden cursor-pointer hover:opacity-90 transition-opacity z-10"
       title={`${item.taskName} (${item.startTime} - ${item.endTime})`}
+      onClick={onClick}
     >
       <p className="font-semibold leading-tight truncate">{item.taskName}</p>
       <p className="text-xs opacity-80">{item.startTime} - {item.endTime}</p>

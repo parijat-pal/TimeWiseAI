@@ -13,6 +13,7 @@ type ScheduleViewProps = {
   schedule: ScheduleItem[];
   preferences: Preference[];
   isLoading: boolean;
+  onBlockClick: (item: ScheduleItem) => void;
 };
 
 const allTimeSlots = Array.from({ length: 24 * 2 }, (_, i) => {
@@ -34,7 +35,7 @@ const slotToGridRow = (time: string): number => {
   return index + 1; // +1 because grid rows are 1-based
 };
 
-export function ScheduleView({ schedule, preferences, isLoading }: ScheduleViewProps) {
+export function ScheduleView({ schedule, preferences, isLoading, onBlockClick }: ScheduleViewProps) {
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -217,6 +218,7 @@ export function ScheduleView({ schedule, preferences, isLoading }: ScheduleViewP
                     gridRowStart: startRow + 1,
                     gridRowEnd: timeSlots.length + 2,
                   }}
+                  onClick={() => onBlockClick(item)}
                 />
                 <ScheduleBlock
                   key={`${item.id}-part2`}
@@ -226,6 +228,7 @@ export function ScheduleView({ schedule, preferences, isLoading }: ScheduleViewP
                     gridRowStart: 2,
                     gridRowEnd: endRow + 1,
                   }}
+                  onClick={() => onBlockClick(item)}
                 />
               </>;
             }
@@ -239,6 +242,7 @@ export function ScheduleView({ schedule, preferences, isLoading }: ScheduleViewP
                   gridRowStart: startRow + 1,
                   gridRowEnd: endRow + 1,
                 }}
+                onClick={() => onBlockClick(item)}
               />
             );
           })}
