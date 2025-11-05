@@ -34,6 +34,7 @@ export function ScheduleView({ schedule, isLoading }: ScheduleViewProps) {
   }, []);
 
   const { weekDates, dayNames } = useMemo(() => {
+    // This will only run on the client, so `new Date()` is safe.
     const today = new Date();
     const startOfTheWeek = startOfWeek(today, { weekStartsOn: 1 }); // weekStartsOn: 1 for Monday
     const dates = Array.from({ length: 7 }).map((_, i) => addDays(startOfTheWeek, i));
@@ -94,7 +95,7 @@ export function ScheduleView({ schedule, isLoading }: ScheduleViewProps) {
                 <span className="text-sm text-muted-foreground md:hidden">{format(date, 'EEE')}</span>
                 <span className="text-sm text-muted-foreground hidden md:inline">{dayName}</span>
                 <p className={cn(
-                  "text-xl md:text-2xl font-bold",
+                  "text-lg md:text-xl font-bold",
                   isToday(date) && "text-primary"
                 )}>
                   {format(date, 'd')}
