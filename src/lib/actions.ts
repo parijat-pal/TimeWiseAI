@@ -1,7 +1,7 @@
 'use server';
 
 import { generateInitialSchedule, type GenerateInitialScheduleInput } from '@/ai/flows/generate-initial-schedule';
-import type { ScheduleItem, Task, Availability } from '@/lib/types';
+import type { ScheduleItem, Task } from '@/lib/types';
 import { z } from 'zod';
 
 const scheduleItemSchema = z.object({
@@ -15,19 +15,14 @@ const generateScheduleOutputSchema = z.object({
   schedule: z.array(scheduleItemSchema),
 });
 
-export async function generateScheduleAction(data: { tasks: Task[], availability: Availability[] }): Promise<{ success: boolean; schedule?: ScheduleItem[]; error?: string }> {
+export async function generateScheduleAction(data: { tasks: Task[] }): Promise<{ success: boolean; schedule?: ScheduleItem[]; error?: string }> {
   try {
     const aiInput: GenerateInitialScheduleInput = {
       tasks: data.tasks.map(task => ({
         name: task.name,
         deadline: task.deadline,
         priority: task.priority,
-      })),
-      // Pass the user's selected availability slots to the AI
-      availability: data.availability.map(avail => ({
-        day: avail.day,
-        startTime: avail.startTime,
-        endTime: avail.endTime,
+        duration: task.duration,
       })),
     };
     

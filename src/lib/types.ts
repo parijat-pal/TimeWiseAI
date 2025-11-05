@@ -10,6 +10,7 @@ export type Task = {
   name: string;
   deadline?: string;
   priority: 'Low' | 'Medium' | 'High';
+  duration: number;
 };
 
 export type ScheduleItem = {

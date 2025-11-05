@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Task, ScheduleItem, Availability } from "@/lib/types";
+import type { Task, ScheduleItem } from "@/lib/types";
 import { generateScheduleAction } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 import { Header } from "@/components/header";
@@ -13,7 +13,6 @@ import { AppWrapper } from "@/components/app-wrapper";
 export function TimeWiseAI() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [schedule, setSchedule] = useState<ScheduleItem[]>([]);
-  const [availability, setAvailability] = useState<Availability[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
@@ -30,17 +29,9 @@ export function TimeWiseAI() {
       });
       return;
     }
-    if (availability.length === 0) {
-      toast({
-        variant: "destructive",
-        title: "No availability selected",
-        description: "Please select your available time slots on the calendar.",
-      });
-      return;
-    }
-
+    
     setIsLoading(true);
-    const result = await generateScheduleAction({ tasks, availability });
+    const result = await generateScheduleAction({ tasks });
     
     if (result.success && result.schedule) {
       setSchedule(result.schedule);
@@ -70,8 +61,6 @@ export function TimeWiseAI() {
         <Header />
         <ScheduleView
           schedule={schedule}
-          availability={availability}
-          setAvailability={setAvailability}
           isLoading={isLoading}
         />
       </MainContent>

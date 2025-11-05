@@ -17,13 +17,10 @@ const GenerateInitialScheduleInputSchema = z.object({
       name: z.string().describe('The name of the task or course.'),
       deadline: z.string().optional().describe('The deadline for the task (ISO format).'),
       priority: z.enum(['Low', 'Medium', 'High']).describe('The priority of the task.'),
+      duration: z.number().describe('The estimated duration in hours for the task.'),
     })
-  ).describe('A list of tasks to schedule, with their name, deadlines, and priority.'),
-  availability: z.array(z.object({
-    day: z.string().describe('The day of the week (e.g., Monday).'),
-    startTime: z.string().describe('The start time of an available 30-minute slot (e.g., 09:00).'),
-    endTime: z.string().describe('The end time of an available 30-minute slot (e.g., 09:30).'),
-  })).describe('A list of all the 30-minute time slots when the user is available.'),
+  ).describe('A list of tasks to schedule, with their name, deadlines, priority, and duration.'),
+  
 });
 export type GenerateInitialScheduleInput = z.infer<typeof GenerateInitialScheduleInputSchema>;
 
@@ -31,11 +28,11 @@ const GenerateInitialScheduleOutputSchema = z.object({
   schedule: z.array(
     z.object({
       taskName: z.string().describe('The name of the scheduled task.'),
-      day: z.string().describe('The day the task is scheduled for.'),
-      startTime: z.string().describe('The start time of the scheduled task.'),
-      endTime: z.string().describe('The end time of the scheduled task.'),
+      day: z.string().describe('The day the task is scheduled for (e.g., Monday, Tuesday).'),
+      startTime: z.string().describe('The start time of the scheduled task (e.g., 09:00).'),
+      endTime: z.string().describe('The end time of the scheduled task (e.g., 11:00).'),
     })
-  ).describe('The generated schedule of tasks. You can combine consecutive 30-minute slots for a single task.')
+  ).describe('The generated schedule of tasks.')
 });
 export type GenerateInitialScheduleOutput = z.infer<typeof GenerateInitialScheduleOutputSchema>;
 
@@ -47,27 +44,25 @@ const generateInitialSchedulePrompt = ai.definePrompt({
   name: 'generateInitialSchedulePrompt',
   input: {schema: GenerateInitialScheduleInputSchema},
   output: {schema: GenerateInitialScheduleOutputSchema},
-  prompt: `You are an AI timetable scheduler. Your goal is to generate a conflict-free schedule based on a list of tasks and a list of available time slots provided by the user.
+  prompt: `You are an AI timetable scheduler. Your goal is to generate a conflict-free weekly schedule (Monday to Sunday) based on a list of tasks provided by the user.
 
   **CRITICAL INSTRUCTIONS:**
-  1.  You MUST schedule tasks **ONLY** within the user's specified availability slots. The 'availability' array contains every single 30-minute block the user is free.
-  2.  You can and **SHOULD** combine multiple consecutive 30-minute slots to create longer blocks for a single task. The duration of each task should be determined by the AI based on its priority and deadline.
-  3.  Higher priority tasks or tasks with closer deadlines should generally be given more time and scheduled earlier.
-  4.  Do not schedule tasks outside the provided availability slots.
-  5.  Ensure there are no overlapping tasks in the final schedule.
-  6.  Try to fill as many of the available slots as possible, but it's okay to leave some empty if not all tasks fit.
+  1. You must create a schedule for a standard week, from Monday to Sunday.
+  2. The user has provided a list of tasks, each with a name, priority, an optional deadline, and a required duration in hours.
+  3. Schedule tasks between 8:00 AM and 10:00 PM.
+  4. Higher priority tasks or tasks with closer deadlines should be scheduled first and given preference.
+  5. The duration for each task is specified in hours. You must schedule a block of time equal to this duration. For example, a 2-hour task should be a single 2-hour block (e.g., 10:00 to 12:00).
+  6. Ensure there are no overlapping tasks in the final schedule.
+  7. Try to schedule all tasks, but it's okay to leave some unscheduled if they don't fit.
+  8. Be logical with scheduling. Leave gaps between tasks and don't schedule tasks back-to-back unless it makes sense.
+  9. The output should be a list of scheduled blocks, each with the task name, day, start time, and end time.
 
   Here are the tasks to schedule:
   {{#each tasks}}
-  - **Task:** "{{name}}", **Priority:** {{priority}}{{#if deadline}}, **Deadline:** {{deadline}}{{/if}}
+  - **Task:** "{{name}}", **Priority:** {{priority}}, **Duration:** {{duration}} hours{{#if deadline}}, **Deadline:** {{deadline}}{{/if}}
   {{/each}}
 
-  Here is the user's complete availability:
-  {{#each availability}}
-  - {{day}} from {{startTime}} to {{endTime}}
-  {{/each}}
-
-  Now, generate an optimized and conflict-free schedule. Group consecutive time slots for tasks where it makes sense. Return the schedule as a valid JSON object matching the output schema.
+  Now, generate an optimized and conflict-free schedule. Return the schedule as a valid JSON object matching the output schema.
   `,
 });
 

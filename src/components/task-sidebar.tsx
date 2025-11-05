@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -28,6 +27,7 @@ import { Logo } from "./icons";
 
 const taskFormSchema = z.object({
   name: z.string().min(2, { message: "Task name must be at least 2 characters." }),
+  duration: z.coerce.number().min(0.5, { message: "Duration must be at least 0.5 hours." }),
   deadline: z.date().optional(),
   priority: z.enum(['Low', 'Medium', 'High']),
 });
@@ -36,6 +36,7 @@ type TaskFormValues = z.infer<typeof taskFormSchema>;
 
 const defaultValues: Partial<TaskFormValues> = {
   name: "",
+  duration: 1,
   priority: "Medium",
 };
 
@@ -57,6 +58,7 @@ export function TaskSidebar({ tasks, onTasksUpdate, onGenerateSchedule, isGenera
       id: crypto.randomUUID(),
       name: data.name,
       priority: data.priority,
+      duration: data.duration,
       deadline: data.deadline ? format(data.deadline, "yyyy-MM-dd") : undefined,
     };
     onTasksUpdate([...tasks, newTask]);
@@ -85,6 +87,19 @@ export function TaskSidebar({ tasks, onTasksUpdate, onGenerateSchedule, isGenera
             <FormField control={form.control} name="name" render={({ field }) => (
                 <FormItem><FormLabel>Task Name</FormLabel><FormControl><Input placeholder="e.g., Finish project report" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
+             <FormField
+              control={form.control}
+              name="duration"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Duration (hours)</FormLabel>
+                  <FormControl>
+                    <Input type="number" placeholder="e.g., 2" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <div className="grid grid-cols-2 gap-4">
               <FormField control={form.control} name="priority" render={({ field }) => (
                 <FormItem>
@@ -143,6 +158,7 @@ export function TaskSidebar({ tasks, onTasksUpdate, onGenerateSchedule, isGenera
                     task.priority === 'Medium' && 'bg-yellow-500',
                     task.priority === 'Low' && 'bg-blue-500',
                   )}>{task.priority}</span>
+                  <span className="ml-2">{task.duration}hr</span>
                   {task.deadline && <span className="ml-auto">{format(new Date(task.deadline), "MMM d")}</span>}
                 </div>
               </div>
