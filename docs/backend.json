@@ -1,0 +1,185 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the TimeWise AI application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "The username of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's full name."
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email",
+        "name"
+      ]
+    },
+    "Task": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Task",
+      "type": "object",
+      "description": "Represents a task or course that the user needs to schedule.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Task entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Task)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the task or course."
+        },
+        "duration": {
+          "type": "number",
+          "description": "The duration of the task in minutes."
+        },
+        "deadline": {
+          "type": "string",
+          "description": "The deadline for the task.",
+          "format": "date-time"
+        },
+        "availability": {
+          "type": "string",
+          "description": "The availability of the user for this task, represented as a JSON string."
+        },
+        "priority": {
+          "type": "number",
+          "description": "The priority of the task (e.g., 1-10, where 10 is highest)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "duration",
+        "deadline",
+        "availability",
+        "priority"
+      ]
+    },
+    "ScheduleBlock": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ScheduleBlock",
+      "type": "object",
+      "description": "Represents a block of time in the user's schedule.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ScheduleBlock entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N ScheduleBlock)"
+        },
+        "taskId": {
+          "type": "string",
+          "description": "Reference to Task. (Relationship: Task 1:N ScheduleBlock)"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "The start time of the schedule block.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "The end time of the schedule block.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "taskId",
+        "startTime",
+        "endTime"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information.  Accessible only by the user themselves.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/tasks/{taskId}",
+        "definition": {
+          "entityName": "Task",
+          "schema": {
+            "$ref": "#/backend/entities/Task"
+          },
+          "description": "Stores tasks associated with a specific user. Only the user can access these tasks. The userId is denormalized into each task document for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "taskId",
+              "description": "The unique identifier for the task."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/scheduleBlocks/{scheduleBlockId}",
+        "definition": {
+          "entityName": "ScheduleBlock",
+          "schema": {
+            "$ref": "#/backend/entities/ScheduleBlock"
+          },
+          "description": "Stores schedule blocks associated with a specific user.  Only the user can access these blocks. The userId is denormalized into each scheduleBlock document for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "scheduleBlockId",
+              "description": "The unique identifier for the schedule block."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to ensure security, scalability, and ease of debugging, while adhering to the principles of Authorization Independence, Clarity of Intent, DBAC (Database-Based Access Control), and QAPs (Rules are not Filters).  Authorization Independence is achieved by avoiding `get()` calls in security rules.  All authorization checks are performed using data directly available within the document or from the `request.auth.uid`. This allows for atomic operations and simplifies debugging.  The structure uses structural segregation to ensure that all documents within a collection share the same security requirements. Path-based ownership is used for private user data, such as tasks and schedule blocks. This means each user's data is stored under a path specific to their user ID, simplifying security rules based on ownership.  This design supports secure `list` operations by ensuring all data within a collection has a uniform security posture. QAPs are maintained because rules are based on the existence of documents or fields within the document, not on filtering data after retrieval."
+  }
+}
