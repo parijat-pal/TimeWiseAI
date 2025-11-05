@@ -8,7 +8,7 @@ export type Task = {
   id: string;
   name: string;
   deadline?: string;
-  importance: number;
+  priority: 'Low' | 'Medium' | 'High';
   availability: Availability[];
 };
 

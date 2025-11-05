@@ -16,7 +16,7 @@ const GenerateInitialScheduleInputSchema = z.object({
     z.object({
       name: z.string().describe('The name of the task or course.'),
       deadline: z.string().optional().describe('The deadline for the task (ISO format).'),
-      importance: z.number().describe('The importance of the task on a scale of 1-10.'),
+      priority: z.enum(['Low', 'Medium', 'High']).describe('The priority of the task.'),
       availability: z
         .array(z.object({
           day: z.string().describe('The day of the week (e.g., Monday).'),
@@ -25,7 +25,7 @@ const GenerateInitialScheduleInputSchema = z.object({
         }))
         .describe('The days and times the user is available to work on the task.'),
     })
-  ).describe('A list of tasks to schedule, with their name, deadlines, and importance.'),
+  ).describe('A list of tasks to schedule, with their name, deadlines, and priority.'),
 });
 export type GenerateInitialScheduleInput = z.infer<typeof GenerateInitialScheduleInputSchema>;
 
@@ -51,12 +51,12 @@ const generateInitialSchedulePrompt = ai.definePrompt({
   output: {schema: GenerateInitialScheduleOutputSchema},
   prompt: `You are an AI timetable scheduler that generates conflict-free timetables optimized for user inputs. The AI should determine the duration of each task based on the provided availability.
 
-  Consider the following tasks with their deadlines, importance, and availability:
+  Consider the following tasks with their deadlines, priority, and availability:
   {{#each tasks}}
-  - Task: {{name}}, Deadline: {{deadline}}, Importance: {{importance}}, Availability: {{availability}}
+  - Task: {{name}}, Deadline: {{deadline}}, Priority: {{priority}}, Availability: {{availability}}
   {{/each}}
 
-  Generate an optimized schedule that respects deadlines, maximizes importance-weighted task completion, and adheres to availability.
+  Generate an optimized schedule that respects deadlines, maximizes priority-weighted task completion, and adheres to availability.
   Return the schedule in JSON format.
   `,
 });

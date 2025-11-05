@@ -27,7 +27,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
@@ -44,7 +43,7 @@ const availabilitySchema = z.object({
 const taskFormSchema = z.object({
   name: z.string().min(2, { message: "Task name must be at least 2 characters." }),
   deadline: z.date().optional(),
-  importance: z.number().min(1).max(10),
+  priority: z.enum(['Low', 'Medium', 'High']),
   availability: z.array(availabilitySchema).min(1, { message: "At least one availability slot is required." }),
 }).refine(data => {
   for (const avail of data.availability) {
@@ -62,7 +61,7 @@ type TaskFormValues = z.infer<typeof taskFormSchema>;
 
 const defaultValues: Partial<TaskFormValues> = {
   name: "",
-  importance: 5,
+  priority: "Medium",
   availability: [{ day: "Monday", startTime: "09:00", endTime: "17:00" }],
 };
 
@@ -140,11 +139,23 @@ export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenera
                     </PopoverTrigger><PopoverContent className="w-auto p-0" align="start"><Calendar mode="single" selected={field.value} onSelect={field.onChange} initialFocus /></PopoverContent></Popover>
                     <FormMessage /></FormItem>
                 )} />
-                <FormField control={form.control} name="importance" render={({ field }) => (
-                    <FormItem><FormLabel>Importance: {field.value}</FormLabel>
-                    <FormControl><Controller control={form.control} name="importance" render={({ field: { onChange, value }}) => (
-                      <Slider defaultValue={[value]} min={1} max={10} step={1} onValueChange={(value) => onChange(value[0])} />
-                    )}/></FormControl><FormMessage /></FormItem>
+                <FormField control={form.control} name="priority" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Priority</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select priority" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="Low">Low</SelectItem>
+                        <SelectItem value="Medium">Medium</SelectItem>
+                        <SelectItem value="High">High</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
                 )} />
 
                 <div>
@@ -193,7 +204,7 @@ export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenera
                         </Button>
                         <p className="font-semibold">{task.name}</p>
                         <p className="text-sm text-muted-foreground">
-                          Importance: {task.importance}
+                          Priority: {task.priority}
                           {task.deadline && ` • Deadline: ${format(new Date(task.deadline), "MMM d")}`}
                         </p>
                         <div className="flex flex-wrap gap-1 mt-2">
@@ -211,7 +222,7 @@ export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenera
                         </Button>
                         <p className="font-semibold">{task.name}</p>
                         <p className="text-sm text-muted-foreground">
-                          Importance: {task.importance}
+                          Priority: {task.priority}
                           {task.deadline && ` • Deadline: ${format(new Date(task.deadline), "MMM d")}`}
                         </p>
                         <div className="flex flex-wrap gap-1 mt-2">

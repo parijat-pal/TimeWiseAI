@@ -23,7 +23,7 @@ export async function generateScheduleAction(tasks: Task[]): Promise<{ success: 
       tasks: tasks.map(task => ({
         name: task.name,
         deadline: task.deadline,
-        importance: task.importance,
+        priority: task.priority,
         availability: task.availability.map(avail => ({
           day: avail.day,
           startTime: avail.startTime,
