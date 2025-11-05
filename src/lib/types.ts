@@ -1,4 +1,5 @@
 export type Availability = {
+  id: string;
   day: string;
   startTime: string;
   endTime: string;
@@ -9,7 +10,6 @@ export type Task = {
   name: string;
   deadline?: string;
   priority: 'Low' | 'Medium' | 'High';
-  availability: Availability[];
 };
 
 export type ScheduleItem = {
