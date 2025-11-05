@@ -20,6 +20,14 @@ const GenerateInitialScheduleInputSchema = z.object({
       duration: z.number().describe('The estimated duration in hours for the task.'),
     })
   ).describe('A list of tasks to schedule, with their name, deadlines, priority, and duration.'),
+  preferences: z.array(
+    z.object({
+        name: z.string().describe("The name of the user's preference (e.g., Lunch, Workout)."),
+        days: z.array(z.string()).describe("The days this preference occurs (e.g., ['Daily'], ['Monday', 'Wednesday'])."),
+        startTime: z.string().describe("The start time for this preference (e.g., '12:00')."),
+        endTime: z.string().describe("The end time for this preference (e.g., '13:00')."),
+    })
+  ).describe('A list of user preferences, representing fixed, recurring events that should not be scheduled over.'),
   currentDate: z.string().describe("The current date in 'Day, YYYY-MM-DD' format (e.g., Thursday, 2024-07-25)."),
 });
 export type GenerateInitialScheduleInput = z.infer<typeof GenerateInitialScheduleInputSchema>;
@@ -44,26 +52,32 @@ const generateInitialSchedulePrompt = ai.definePrompt({
   name: 'generateInitialSchedulePrompt',
   input: {schema: GenerateInitialScheduleInputSchema},
   output: {schema: GenerateInitialScheduleOutputSchema},
-  prompt: `You are an AI timetable scheduler. Your goal is to generate a conflict-free weekly schedule (Monday to Sunday) based on a list of tasks provided by the user.
+  prompt: `You are an AI timetable scheduler. Your goal is to generate a conflict-free weekly schedule (Monday to Sunday) based on a list of tasks and fixed preferences provided by the user.
 
   **CRITICAL INSTRUCTIONS:**
   1. Today's date is {{currentDate}}. You MUST NOT schedule any tasks on days that have already passed in the current week. The schedule must start from today and continue until Sunday.
   2. You must create a schedule for the current week, from Monday to Sunday.
   3. The user has provided a list of tasks, each with a name, priority, an optional deadline, and a required duration in hours.
-  4. Schedule tasks at any time of day (00:00 to 23:59).
-  5. Higher priority tasks or tasks with closer deadlines should be scheduled first and given preference.
-  6. The duration for each task is specified in hours. You must schedule a block of time equal to this duration. For example, a 2-hour task should be a single 2-hour block (e.g., 10:00 to 12:00).
-  7. Ensure there are no overlapping tasks in the final schedule.
-  8. Try to schedule all tasks, but it's okay to leave some unscheduled if they don't fit.
-  9. Be logical with scheduling. Leave gaps between tasks and don't schedule tasks back-to-back unless it makes sense.
-  10. The output should be a list of scheduled blocks, each with the task name, day, start time, and end time.
+  4. The user has also provided a list of preferences. These are FIXED, RECURRING events (like meals or workouts). You MUST NOT schedule any tasks during these preference time slots.
+  5. Schedule tasks at any time of day (00:00 to 23:59), but AVOID the times blocked by user preferences.
+  6. Higher priority tasks or tasks with closer deadlines should be scheduled first and given preference.
+  7. The duration for each task is specified in hours. You must schedule a block of time equal to this duration. For example, a 2-hour task should be a single 2-hour block (e.g., 10:00 to 12:00).
+  8. Ensure there are no overlapping tasks in the final schedule, and no tasks overlap with user preferences.
+  9. Try to schedule all tasks, but it's okay to leave some unscheduled if they don't fit.
+  10. Be logical with scheduling. Leave gaps between tasks and don't schedule tasks back-to-back unless it makes sense.
+  11. The output should be a list of scheduled blocks, each with the task name, day, start time, and end time.
+
+  Here are the user's fixed preferences (do not schedule tasks during these times):
+  {{#each preferences}}
+  - **{{name}}**: {{#each days}}{{this}}{{#unless @last}}, {{/unless}}{{/each}} from {{startTime}} to {{endTime}}
+  {{/each}}
 
   Here are the tasks to schedule:
   {{#each tasks}}
   - **Task:** "{{name}}", **Priority:** {{priority}}, **Duration:** {{duration}} hours{{#if deadline}}, **Deadline:** {{deadline}}{{/if}}
   {{/each}}
 
-  Now, generate an optimized and conflict-free schedule starting from today, {{currentDate}}. Return the schedule as a valid JSON object matching the output schema.
+  Now, generate an optimized and conflict-free schedule starting from today, {{currentDate}}, respecting all preferences. Return the schedule as a valid JSON object matching the output schema.
   `,
 });
 

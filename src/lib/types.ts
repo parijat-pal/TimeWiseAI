@@ -20,3 +20,11 @@ export type ScheduleItem = {
   startTime: string;
   endTime: string;
 };
+
+export type Preference = {
+  id: string;
+  name: string;
+  days: ('Daily' | 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday')[];
+  startTime: string;
+  endTime: string;
+};

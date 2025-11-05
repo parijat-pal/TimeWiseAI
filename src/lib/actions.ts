@@ -1,7 +1,7 @@
 'use server';
 
 import { generateInitialSchedule, type GenerateInitialScheduleInput } from '@/ai/flows/generate-initial-schedule';
-import type { ScheduleItem, Task } from '@/lib/types';
+import type { ScheduleItem, Task, Preference } from '@/lib/types';
 import { z } from 'zod';
 import { format } from 'date-fns';
 
@@ -16,17 +16,35 @@ const generateScheduleOutputSchema = z.object({
   schedule: z.array(scheduleItemSchema),
 });
 
-export async function generateScheduleAction(data: { tasks: Task[] }): Promise<{ success: boolean; schedule?: ScheduleItem[]; error?: string }> {
+const actionInputSchema = z.object({
+  tasks: z.array(z.any()), // Keep lightweight for server action
+  preferences: z.array(z.any()),
+});
+
+export async function generateScheduleAction(data: { tasks: Task[], preferences: Preference[] }): Promise<{ success: boolean; schedule?: ScheduleItem[]; error?: string }> {
   try {
+    const validatedData = actionInputSchema.safeParse(data);
+    if (!validatedData.success) {
+      return { success: false, error: "Invalid input data." };
+    }
+
+    const { tasks, preferences } = validatedData.data;
+
     // Get the current date and format it for the AI. Example: "Thursday, 2024-07-25"
     const currentDate = format(new Date(), "eeee, yyyy-MM-dd");
 
     const aiInput: GenerateInitialScheduleInput = {
-      tasks: data.tasks.map(task => ({
+      tasks: tasks.map(task => ({
         name: task.name,
         deadline: task.deadline,
         priority: task.priority,
         duration: task.duration,
+      })),
+      preferences: preferences.map(p => ({
+        name: p.name,
+        days: p.days,
+        startTime: p.startTime,
+        endTime: p.endTime,
       })),
       currentDate: currentDate,
     };
@@ -36,7 +54,7 @@ export async function generateScheduleAction(data: { tasks: Task[] }): Promise<{
     const validation = generateScheduleOutputSchema.safeParse(result);
 
     if (!validation.success) {
-      console.error("AI output validation error:", validation.error);
+      console.error("AI output validation error:", validation.error.flatten());
       throw new Error("The AI returned an unexpected schedule format.");
     }
     

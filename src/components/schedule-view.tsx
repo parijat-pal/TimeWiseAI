@@ -3,13 +3,15 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import { startOfWeek, addDays, format, isToday } from 'date-fns';
-import type { ScheduleItem } from "@/lib/types";
+import type { ScheduleItem, Preference } from "@/lib/types";
 import { ScheduleBlock } from "./schedule-block";
 import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
+import { PreferenceBlock } from './preference-block';
 
 type ScheduleViewProps = {
   schedule: ScheduleItem[];
+  preferences: Preference[];
   isLoading: boolean;
 };
 
@@ -24,7 +26,7 @@ const slotToGridRow = (time: string): number => {
   return hour * 2 + (minute / 30) + 1;
 };
 
-export function ScheduleView({ schedule, isLoading }: ScheduleViewProps) {
+export function ScheduleView({ schedule, preferences, isLoading }: ScheduleViewProps) {
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -46,6 +48,24 @@ export function ScheduleView({ schedule, isLoading }: ScheduleViewProps) {
     gridTemplateRows: `auto repeat(${timeSlots.length}, 35px)`,
     gridTemplateColumns: '60px repeat(7, 1fr)',
   }), []);
+
+  const preferenceItems = useMemo(() => {
+    const items: (Preference & { day: string })[] = [];
+    preferences.forEach(pref => {
+      if (pref.days.includes('Daily')) {
+        dayNames.forEach(day => {
+          items.push({ ...pref, day });
+        });
+      } else {
+        pref.days.forEach(day => {
+          if (dayNames.includes(day)) {
+            items.push({ ...pref, day });
+          }
+        });
+      }
+    });
+    return items;
+  }, [preferences, dayNames]);
 
   if (!isClient) {
     // Render a loading state or nothing on the server to prevent hydration mismatch
@@ -122,6 +142,27 @@ export function ScheduleView({ schedule, isLoading }: ScheduleViewProps) {
               );
             })
           )}
+
+          {/* Preference Blocks */}
+          {preferenceItems.map((item, idx) => {
+            const dayIndex = dayNames.indexOf(item.day);
+            if (dayIndex === -1) return null;
+
+            const startRow = slotToGridRow(item.startTime);
+            const endRow = slotToGridRow(item.endTime);
+
+            return (
+              <PreferenceBlock
+                key={`${item.id}-${idx}`}
+                item={item}
+                style={{
+                  gridColumnStart: dayIndex + 2,
+                  gridRowStart: startRow + 1,
+                  gridRowEnd: endRow + 1,
+                }}
+              />
+            );
+          })}
 
           {/* Schedule Blocks */}
           {schedule.map((item) => {

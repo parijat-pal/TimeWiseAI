@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Task, ScheduleItem } from "@/lib/types";
+import type { Task, ScheduleItem, Preference } from "@/lib/types";
 import { generateScheduleAction } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 import { Header } from "@/components/header";
@@ -10,9 +10,15 @@ import { TaskSidebar } from "@/components/task-sidebar";
 import { MainContent } from "@/components/main-content";
 import { AppWrapper } from "@/components/app-wrapper";
 
+const initialPreferences: Preference[] = [
+  { id: crypto.randomUUID(), name: 'Lunch', days: ['Daily'], startTime: '12:00', endTime: '13:00' },
+  { id: crypto.randomUUID(), name: 'Dinner', days: ['Daily'], startTime: '19:00', endTime: '20:00' },
+];
+
 export function TimeWiseAI() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [schedule, setSchedule] = useState<ScheduleItem[]>([]);
+  const [preferences, setPreferences] = useState<Preference[]>(initialPreferences);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
@@ -31,7 +37,7 @@ export function TimeWiseAI() {
     }
     
     setIsLoading(true);
-    const result = await generateScheduleAction({ tasks });
+    const result = await generateScheduleAction({ tasks, preferences });
     
     if (result.success && result.schedule) {
       setSchedule(result.schedule);
@@ -56,11 +62,14 @@ export function TimeWiseAI() {
         onTasksUpdate={handleUpdateTasks}
         onGenerateSchedule={handleGenerateSchedule}
         isGenerating={isLoading}
+        preferences={preferences}
+        onPreferencesChange={setPreferences}
       />
       <MainContent>
         <Header />
         <ScheduleView
           schedule={schedule}
+          preferences={preferences}
           isLoading={isLoading}
         />
       </MainContent>

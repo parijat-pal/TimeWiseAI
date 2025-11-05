@@ -22,7 +22,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
-import type { Task } from "@/lib/types";
+import type { Task, Preference } from "@/lib/types";
 import { Logo } from "./icons";
 
 const taskFormSchema = z.object({
@@ -45,6 +45,8 @@ type TaskSidebarProps = {
   onTasksUpdate: (tasks: Task[]) => void;
   onGenerateSchedule: () => void;
   isGenerating: boolean;
+  preferences: Preference[]; // Pass preferences down
+  onPreferencesChange: (preferences: Preference[]) => void; // Pass handler down
 };
 
 export function TaskSidebar({ tasks, onTasksUpdate, onGenerateSchedule, isGenerating }: TaskSidebarProps) {
@@ -94,7 +96,7 @@ export function TaskSidebar({ tasks, onTasksUpdate, onGenerateSchedule, isGenera
                 <FormItem>
                   <FormLabel>Duration (hours)</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 2" {...field} />
+                    <Input type="number" step="0.5" min="0.5" placeholder="e.g., 2" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
