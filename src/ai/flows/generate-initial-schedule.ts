@@ -49,15 +49,28 @@ const generateInitialSchedulePrompt = ai.definePrompt({
   name: 'generateInitialSchedulePrompt',
   input: {schema: GenerateInitialScheduleInputSchema},
   output: {schema: GenerateInitialScheduleOutputSchema},
-  prompt: `You are an AI timetable scheduler that generates conflict-free timetables optimized for user inputs. The AI should determine the duration of each task based on the provided availability.
+  prompt: `You are an AI timetable scheduler. Your goal is to generate a conflict-free schedule based on a list of tasks provided by the user.
 
-  Consider the following tasks with their deadlines, priority, and availability:
+  **CRITICAL INSTRUCTIONS:**
+  1.  You MUST schedule tasks **ONLY** within the user's specified availability for that task.
+  2.  The AI should determine the duration of each task. Higher priority tasks or tasks with closer deadlines should generally be given more time and scheduled earlier.
+  3.  Do not schedule tasks outside the provided availability slots.
+  4.  Ensure there are no overlapping tasks in the final schedule.
+
+  Here are the tasks to schedule:
   {{#each tasks}}
-  - Task: {{name}}, Deadline: {{deadline}}, Priority: {{priority}}, Availability: {{availability}}
+  - **Task:** "{{name}}"
+    - **Priority:** {{priority}}
+    {{#if deadline}}
+    - **Deadline:** {{deadline}}
+    {{/if}}
+    - **User is available for this task during these times:**
+      {{#each availability}}
+      - On {{day}}, from {{startTime}} to {{endTime}}.
+      {{/each}}
   {{/each}}
 
-  Generate an optimized schedule that respects deadlines, maximizes priority-weighted task completion, and adheres to availability.
-  Return the schedule in JSON format.
+  Now, generate an optimized and conflict-free schedule based on these constraints. Return the schedule as a valid JSON object matching the output schema.
   `,
 });
 
