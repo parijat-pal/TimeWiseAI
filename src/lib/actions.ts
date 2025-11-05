@@ -4,8 +4,6 @@ import { generateInitialSchedule, type GenerateInitialScheduleInput } from '@/ai
 import { regenerateScheduleBlock } from '@/ai/flows/regenerate-schedule-block';
 import type { ScheduleItem, Task } from '@/lib/types';
 import { z } from 'zod';
-import { doc, setDoc, getFirestore } from 'firebase/firestore';
-import { initializeFirebase } from '@/firebase';
 
 
 const scheduleItemSchema = z.object({
@@ -90,10 +88,6 @@ export async function regenerateBlockAction(
         endTime: timeMatches[1],
       };
       
-      const { firestore } = initializeFirebase();
-      const docRef = doc(firestore, `users/${block.userId}/scheduleBlocks/${block.id}`);
-      await setDoc(docRef, newBlock, { merge: true });
-
       return { success: true, newBlock };
     }
 

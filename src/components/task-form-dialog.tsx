@@ -1,14 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useForm, useFieldArray, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { format } from "date-fns";
 import { Calendar as CalendarIcon, Plus, Trash2, X, Loader2 } from "lucide-react";
-import { useUser, useFirestore } from "@/firebase";
-import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import { collection, doc } from "firebase/firestore";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -77,12 +74,11 @@ type TaskFormDialogProps = {
   onGenerateSchedule: (tasks: Task[]) => void;
   isGenerating: boolean;
   existingTasks: Task[];
+  onRemoveTask: (taskId: string) => void;
 };
 
-export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenerating, existingTasks }: TaskFormDialogProps) {
+export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenerating, existingTasks, onRemoveTask }: TaskFormDialogProps) {
   const [tasks, setTasks] = useState<Task[]>([]);
-  const { user } = useUser();
-  const firestore = useFirestore();
   
   const form = useForm<TaskFormValues>({
     resolver: zodResolver(taskFormSchema),
@@ -109,9 +105,7 @@ export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenera
   };
   
   const handleRemoveTaskFromDb = (taskId: string) => {
-    if (!user || !firestore) return;
-    const docRef = doc(firestore, `users/${user.uid}/tasks/${taskId}`);
-    deleteDocumentNonBlocking(docRef);
+    onRemoveTask(taskId);
   }
 
   const handleGenerateClick = () => {
@@ -174,7 +168,7 @@ export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenera
                             </div>
                         ))}
                     </div>
-                    <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => append({ day: "", startTime: "", endTime: "" })}><Plus className="mr-2 h-4 w-4" /> Add Slot</Button>
+                    <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => append({ day: "Monday", startTime: "09:00", endTime: "17:00" })}><Plus className="mr-2 h-4 w-4" /> Add Slot</Button>
                     <FormMessage>{form.formState.errors.availability?.message || form.formState.errors.availability?.root?.message}</FormMessage>
                 </div>
 

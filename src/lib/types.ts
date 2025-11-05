@@ -10,7 +10,6 @@ export type Task = {
   deadline?: string;
   importance: number;
   availability: Availability[];
-  userId?: string;
 };
 
 export type ScheduleItem = {
@@ -19,5 +18,4 @@ export type ScheduleItem = {
   day: string;
   startTime: string;
   endTime: string;
-  userId?: string;
 };
