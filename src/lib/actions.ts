@@ -30,8 +30,8 @@ export async function generateScheduleAction(data: { tasks: Task[], preferences:
 
     const { tasks, preferences } = validatedData.data;
 
-    // Get the current date and format it for the AI. Example: "Thursday, 2024-07-25"
-    const currentDate = format(new Date(), "eeee, yyyy-MM-dd");
+    // Get the current date and time and format it for the AI. Example: "Thursday, 2024-07-25 15:30"
+    const currentDateTime = format(new Date(), "eeee, yyyy-MM-dd HH:mm");
 
     const aiInput: GenerateInitialScheduleInput = {
       tasks: tasks.map(task => ({
@@ -46,7 +46,7 @@ export async function generateScheduleAction(data: { tasks: Task[], preferences:
         startTime: p.startTime,
         endTime: p.endTime,
       })),
-      currentDate: currentDate,
+      currentDateTime: currentDateTime,
     };
     
     const result = await generateInitialSchedule(aiInput);
