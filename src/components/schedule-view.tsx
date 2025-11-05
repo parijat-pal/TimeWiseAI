@@ -88,7 +88,7 @@ export function ScheduleView({ schedule, preferences, isLoading }: ScheduleViewP
   return (
     <div className="flex-grow p-4 md:p-6 overflow-hidden relative">
       {isLoading && (
-        <div className="absolute inset-0 bg-background/80 flex items-center justify-center z-20 rounded-lg">
+        <div className="absolute inset-0 bg-background/80 flex items-center justify-center z-30 rounded-lg">
           <Loader2 className="h-12 w-12 animate-spin text-primary" />
         </div>
       )}
@@ -101,8 +101,8 @@ export function ScheduleView({ schedule, preferences, isLoading }: ScheduleViewP
           {timeSlots.map((time, index) => (
              (index % 2 === 0) && <div
               key={time}
-              className="text-right text-xs text-muted-foreground pr-2 relative -top-2"
-              style={{ gridRow: index + 2 }}
+              className="text-right text-xs text-muted-foreground pr-2 relative -top-2 sticky left-0 bg-background z-10"
+              style={{ gridRow: index + 2, gridColumn: 1 }}
             >
               {time.split(':')[0]}:00
             </div>
@@ -120,7 +120,7 @@ export function ScheduleView({ schedule, preferences, isLoading }: ScheduleViewP
                 <span className="text-sm text-muted-foreground md:hidden">{format(date, 'EEE')}</span>
                 <span className="text-sm text-muted-foreground hidden md:inline">{dayName}</span>
                 <p className={cn(
-                  "text-lg md:text-xl font-bold",
+                  "text-lg font-bold",
                   isToday(date) && "text-primary"
                 )}>
                   {format(date, 'd')}
