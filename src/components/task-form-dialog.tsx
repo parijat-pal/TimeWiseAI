@@ -116,81 +116,83 @@ export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenera
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="max-w-4xl">
+      <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
         <DialogHeader>
           <DialogTitle>Add Tasks and Availability</DialogTitle>
           <DialogDescription>
             Add new tasks or see your existing ones. When ready, click "Generate Schedule".
           </DialogDescription>
         </DialogHeader>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 py-4 max-h-[70vh]">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 py-4 overflow-hidden min-h-0">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 flex flex-col pr-4 overflow-y-auto">
-              <h3 className="text-lg font-semibold">New Task Details</h3>
-                <FormField control={form.control} name="name" render={({ field }) => (
-                    <FormItem><FormLabel>Task Name</FormLabel><FormControl><Input placeholder="e.g., Study Calculus" {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
-                <FormField control={form.control} name="deadline" render={({ field }) => (
-                    <FormItem><FormLabel>Deadline (Optional)</FormLabel>
-                    <Popover><PopoverTrigger asChild>
-                        <FormControl><Button variant={"outline"} className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                            {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}<CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button></FormControl>
-                    </PopoverTrigger><PopoverContent className="w-auto p-0" align="start"><Calendar mode="single" selected={field.value} onSelect={field.onChange} initialFocus /></PopoverContent></Popover>
-                    <FormMessage /></FormItem>
-                )} />
-                <FormField control={form.control} name="priority" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Priority</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select priority" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="Low">Low</SelectItem>
-                        <SelectItem value="Medium">Medium</SelectItem>
-                        <SelectItem value="High">High</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )} />
+            <ScrollArea className="pr-4">
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 flex flex-col">
+                <h3 className="text-lg font-semibold">New Task Details</h3>
+                  <FormField control={form.control} name="name" render={({ field }) => (
+                      <FormItem><FormLabel>Task Name</FormLabel><FormControl><Input placeholder="e.g., Study Calculus" {...field} /></FormControl><FormMessage /></FormItem>
+                  )} />
+                  <FormField control={form.control} name="deadline" render={({ field }) => (
+                      <FormItem><FormLabel>Deadline (Optional)</FormLabel>
+                      <Popover><PopoverTrigger asChild>
+                          <FormControl><Button variant={"outline"} className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
+                              {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}<CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                          </Button></FormControl>
+                      </PopoverTrigger><PopoverContent className="w-auto p-0" align="start"><Calendar mode="single" selected={field.value} onSelect={field.onChange} initialFocus /></PopoverContent></Popover>
+                      <FormMessage /></FormItem>
+                  )} />
+                  <FormField control={form.control} name="priority" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Priority</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select priority" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Low">Low</SelectItem>
+                          <SelectItem value="Medium">Medium</SelectItem>
+                          <SelectItem value="High">High</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
 
-                <div>
-                    <FormLabel>Availability</FormLabel>
-                    <div className="space-y-2 mt-2">
-                        {fields.map((field, index) => (
-                            <div key={field.id} className="flex gap-2 items-center">
-                                <Controller
-                                  control={form.control}
-                                  name={`availability.${index}.day`}
-                                  render={({ field }) => (
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                      <SelectTrigger><SelectValue placeholder="Day" /></SelectTrigger>
-                                      <SelectContent>{daysOfWeek.map(day => <SelectItem key={day} value={day}>{day}</SelectItem>)}</SelectContent>
-                                    </Select>
-                                  )}
-                                />
-                                <Input type="time" {...form.register(`availability.${index}.startTime`)} />
-                                <Input type="time" {...form.register(`availability.${index}.endTime`)} />
-                                <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}><Trash2 className="h-4 w-4" /></Button>
-                            </div>
-                        ))}
-                    </div>
-                    <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => append({ day: "Monday", startTime: "09:00", endTime: "17:00" })}><Plus className="mr-2 h-4 w-4" /> Add Slot</Button>
-                    <FormMessage>{form.formState.errors.availability?.message || form.formState.errors.availability?.root?.message}</FormMessage>
-                </div>
+                  <div>
+                      <FormLabel>Availability</FormLabel>
+                      <div className="space-y-2 mt-2">
+                          {fields.map((field, index) => (
+                              <div key={field.id} className="flex gap-2 items-center">
+                                  <Controller
+                                    control={form.control}
+                                    name={`availability.${index}.day`}
+                                    render={({ field }) => (
+                                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <SelectTrigger><SelectValue placeholder="Day" /></SelectTrigger>
+                                        <SelectContent>{daysOfWeek.map(day => <SelectItem key={day} value={day}>{day}</SelectItem>)}</SelectContent>
+                                      </Select>
+                                    )}
+                                  />
+                                  <Input type="time" {...form.register(`availability.${index}.startTime`)} />
+                                  <Input type="time" {...form.register(`availability.${index}.endTime`)} />
+                                  <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}><Trash2 className="h-4 w-4" /></Button>
+                              </div>
+                          ))}
+                      </div>
+                      <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => append({ day: "Monday", startTime: "09:00", endTime: "17:00" })}><Plus className="mr-2 h-4 w-4" /> Add Slot</Button>
+                      <FormMessage>{form.formState.errors.availability?.message || form.formState.errors.availability?.root?.message}</FormMessage>
+                  </div>
 
-              <Button type="submit" className="mt-auto">Add Task to List</Button>
-            </form>
+                <Button type="submit" className="mt-auto">Add Task to List</Button>
+              </form>
+            </ScrollArea>
           </Form>
 
-          <div className="flex flex-col">
+          <div className="flex flex-col min-h-0">
             <h3 className="text-lg font-semibold">Task List</h3>
             <Separator className="my-2"/>
-            <ScrollArea className="flex-grow h-80">
+            <ScrollArea className="flex-grow">
               <div className="space-y-3 pr-4">
                 {[...existingTasks, ...tasks].length === 0 ? (
                   <div className="flex-grow flex items-center justify-center text-muted-foreground text-sm">Your added tasks will appear here.</div>
