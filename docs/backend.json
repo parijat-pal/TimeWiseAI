@@ -49,10 +49,6 @@
           "type": "string",
           "description": "The name of the task or course."
         },
-        "duration": {
-          "type": "number",
-          "description": "The duration of the task in minutes."
-        },
         "deadline": {
           "type": "string",
           "description": "The deadline for the task.",
@@ -71,7 +67,6 @@
         "id",
         "userId",
         "name",
-        "duration",
         "deadline",
         "availability",
         "priority"

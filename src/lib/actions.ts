@@ -24,7 +24,6 @@ export async function generateScheduleAction(tasks: Task[]): Promise<{ success: 
     const aiInput: GenerateInitialScheduleInput = {
       tasks: tasks.map(task => ({
         name: task.name,
-        duration: task.duration,
         deadline: task.deadline,
         importance: task.importance,
         availability: task.availability.map(avail => ({

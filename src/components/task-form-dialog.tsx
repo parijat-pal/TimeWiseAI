@@ -7,7 +7,7 @@ import * as z from "zod";
 import { format } from "date-fns";
 import { Calendar as CalendarIcon, Plus, Trash2, X, Loader2 } from "lucide-react";
 import { useUser, useFirestore } from "@/firebase";
-import { addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { collection, doc } from "firebase/firestore";
 
 import { Button } from "@/components/ui/button";
@@ -46,7 +46,6 @@ const availabilitySchema = z.object({
 
 const taskFormSchema = z.object({
   name: z.string().min(2, { message: "Task name must be at least 2 characters." }),
-  duration: z.coerce.number().min(0.5, { message: "Duration must be at least 0.5 hours." }),
   deadline: z.date().optional(),
   importance: z.number().min(1).max(10),
   availability: z.array(availabilitySchema).min(1, { message: "At least one availability slot is required." }),
@@ -66,7 +65,6 @@ type TaskFormValues = z.infer<typeof taskFormSchema>;
 
 const defaultValues: Partial<TaskFormValues> = {
   name: "",
-  duration: 1,
   importance: 5,
   availability: [{ day: "Monday", startTime: "09:00", endTime: "17:00" }],
 };
@@ -139,20 +137,15 @@ export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenera
                 <FormField control={form.control} name="name" render={({ field }) => (
                     <FormItem><FormLabel>Task Name</FormLabel><FormControl><Input placeholder="e.g., Study Calculus" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
-                <div className="grid grid-cols-2 gap-4">
-                    <FormField control={form.control} name="duration" render={({ field }) => (
-                        <FormItem><FormLabel>Duration</FormLabel><FormControl><Input type="number" step="0.5" {...field} /></FormControl><FormMessage /></FormItem>
-                    )} />
-                    <FormField control={form.control} name="deadline" render={({ field }) => (
-                        <FormItem><FormLabel>Deadline (Optional)</FormLabel>
-                        <Popover><PopoverTrigger asChild>
-                            <FormControl><Button variant={"outline"} className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                                {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}<CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button></FormControl>
-                        </PopoverTrigger><PopoverContent className="w-auto p-0" align="start"><Calendar mode="single" selected={field.value} onSelect={field.onChange} initialFocus /></PopoverContent></Popover>
-                        <FormMessage /></FormItem>
-                    )} />
-                </div>
+                <FormField control={form.control} name="deadline" render={({ field }) => (
+                    <FormItem><FormLabel>Deadline (Optional)</FormLabel>
+                    <Popover><PopoverTrigger asChild>
+                        <FormControl><Button variant={"outline"} className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
+                            {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}<CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        </Button></FormControl>
+                    </PopoverTrigger><PopoverContent className="w-auto p-0" align="start"><Calendar mode="single" selected={field.value} onSelect={field.onChange} initialFocus /></PopoverContent></Popover>
+                    <FormMessage /></FormItem>
+                )} />
                 <FormField control={form.control} name="importance" render={({ field }) => (
                     <FormItem><FormLabel>Importance: {field.value}</FormLabel>
                     <FormControl><Controller control={form.control} name="importance" render={({ field: { onChange, value }}) => (
@@ -206,7 +199,7 @@ export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenera
                         </Button>
                         <p className="font-semibold">{task.name}</p>
                         <p className="text-sm text-muted-foreground">
-                          {task.duration} hrs &bull; Importance: {task.importance}
+                          Importance: {task.importance}
                           {task.deadline && ` • Deadline: ${format(new Date(task.deadline), "MMM d")}`}
                         </p>
                         <div className="flex flex-wrap gap-1 mt-2">
@@ -224,7 +217,7 @@ export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenera
                         </Button>
                         <p className="font-semibold">{task.name}</p>
                         <p className="text-sm text-muted-foreground">
-                          {task.duration} hrs &bull; Importance: {task.importance}
+                          Importance: {task.importance}
                           {task.deadline && ` • Deadline: ${format(new Date(task.deadline), "MMM d")}`}
                         </p>
                         <div className="flex flex-wrap gap-1 mt-2">

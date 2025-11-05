@@ -7,7 +7,6 @@ export type Availability = {
 export type Task = {
   id: string;
   name: string;
-  duration: number;
   deadline?: string;
   importance: number;
   availability: Availability[];
