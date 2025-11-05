@@ -13,8 +13,14 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
 import { PreferencesSheet } from "./preferences-sheet"
+import type { Preference } from "@/lib/types"
 
-export function ModeToggle() {
+type ModeToggleProps = {
+  preferences: Preference[];
+  onPreferencesChange: (preferences: Preference[]) => void;
+};
+
+export function ModeToggle({ preferences, onPreferencesChange }: ModeToggleProps) {
   const { setTheme } = useTheme()
   const [isPreferencesOpen, setIsPreferencesOpen] = React.useState(false);
 
@@ -47,7 +53,12 @@ export function ModeToggle() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <PreferencesSheet open={isPreferencesOpen} onOpenChange={setIsPreferencesOpen} />
+      <PreferencesSheet 
+        open={isPreferencesOpen} 
+        onOpenChange={setIsPreferencesOpen}
+        preferences={preferences}
+        onPreferencesChange={onPreferencesChange}
+      />
     </>
   )
 }

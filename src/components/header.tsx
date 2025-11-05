@@ -1,6 +1,12 @@
 import { ModeToggle } from "./mode-toggle";
+import type { Preference } from "@/lib/types";
 
-export function Header() {
+type HeaderProps = {
+  preferences: Preference[];
+  onPreferencesChange: (preferences: Preference[]) => void;
+};
+
+export function Header({ preferences, onPreferencesChange }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 flex h-auto min-h-16 items-center justify-between border-b bg-background px-4 py-2 sm:px-8">
       <div className="flex-grow">
@@ -11,7 +17,7 @@ export function Header() {
           Here is your weekly schedule. Add tasks and let the AI generate your timetable.
         </p>
       </div>
-      <ModeToggle />
+      <ModeToggle preferences={preferences} onPreferencesChange={onPreferencesChange} />
     </header>
   );
 }

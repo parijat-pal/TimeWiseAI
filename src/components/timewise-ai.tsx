@@ -62,11 +62,12 @@ export function TimeWiseAI() {
         onTasksUpdate={handleUpdateTasks}
         onGenerateSchedule={handleGenerateSchedule}
         isGenerating={isLoading}
-        preferences={preferences}
-        onPreferencesChange={setPreferences}
       />
       <MainContent>
-        <Header />
+        <Header 
+          preferences={preferences}
+          onPreferencesChange={setPreferences}
+        />
         <ScheduleView
           schedule={schedule}
           preferences={preferences}
