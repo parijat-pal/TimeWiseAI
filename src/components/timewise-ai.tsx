@@ -5,7 +5,7 @@ import { type Task, type ScheduleItem } from "@/lib/types";
 import { generateScheduleAction, regenerateBlockAction } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useUser, useFirestore, useCollection, useMemoFirebase, useAuth } from "@/firebase";
 import { collection, doc } from "firebase/firestore";
 import { addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
@@ -108,11 +108,11 @@ export function TimeWiseAI() {
     setIsDialogOpen(true);
   }
 
+  const auth = useAuth();
+
   const handleLogout = () => {
     auth.signOut();
   }
-
-  const auth = useAuth();
 
 
   return (
