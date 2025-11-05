@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { startOfWeek, addDays, format, isToday } from 'date-fns';
 import type { ScheduleItem } from "@/lib/types";
 import { ScheduleBlock } from "./schedule-block";
@@ -26,7 +27,12 @@ const slotToGridRow = (time: string): number => {
 };
 
 export function ScheduleView({ schedule, isLoading }: ScheduleViewProps) {
-  
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const { weekDates, dayNames } = useMemo(() => {
     const today = new Date();
     const startOfTheWeek = startOfWeek(today, { weekStartsOn: 1 }); // weekStartsOn: 1 for Monday
@@ -41,6 +47,17 @@ export function ScheduleView({ schedule, isLoading }: ScheduleViewProps) {
     gridTemplateRows: `auto repeat(${timeSlots.length}, 35px)`,
     gridTemplateColumns: '60px repeat(7, 1fr)',
   }), []);
+
+  if (!isClient) {
+    // Render a loading state or nothing on the server to prevent hydration mismatch
+    return (
+      <div className="flex-grow p-4 md:p-6 overflow-hidden relative">
+        <div className="absolute inset-0 bg-background/80 flex items-center justify-center z-20 rounded-lg">
+          <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex-grow p-4 md:p-6 overflow-hidden relative">
