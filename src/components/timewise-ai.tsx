@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import type { Task, ScheduleItem, Availability } from "@/lib/types";
 import { generateScheduleAction } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
