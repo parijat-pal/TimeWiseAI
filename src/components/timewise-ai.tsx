@@ -40,12 +40,20 @@ export function TimeWiseAI() {
     setIsLoading(true);
     const result = await generateScheduleAction({ tasks, preferences });
     
-    if (result.success && result.schedule) {
-      setSchedule(result.schedule);
+    if (result.success) {
+      setSchedule(result.schedule || []);
       toast({
         title: "Schedule Generated!",
         description: "Your tasks have been optimally arranged.",
       });
+
+      if (result.unscheduledTasks && result.unscheduledTasks.length > 0) {
+        toast({
+          variant: "destructive",
+          title: "Some tasks could not be scheduled",
+          description: `The following tasks could not fit into the schedule: ${result.unscheduledTasks.join(', ')}`,
+        });
+      }
     } else {
       toast({
         variant: "destructive",
@@ -72,6 +80,12 @@ export function TimeWiseAI() {
     toast({ title: "Task Removed from Schedule", variant: "destructive" });
   };
 
+  const handleRegenerateBlock = (block: ScheduleItem) => {
+    // This is a placeholder for the regeneration logic.
+    // You would typically call another AI flow here.
+    toast({ title: "Regenerating schedule block...", description: "This feature is coming soon!" });
+  }
+
   return (
     <div className="flex h-screen bg-background text-foreground">
       <TaskSidebar 
@@ -97,7 +111,7 @@ export function TimeWiseAI() {
           scheduleBlock={editingBlock}
           onSave={handleUpdateBlock}
           onDelete={handleDeleteBlock}
-          onRegenerate={() => { /* Implement regeneration logic */ }}
+          onRegenerate={handleRegenerateBlock}
           onOpenChange={(isOpen) => !isOpen && setEditingBlock(null)}
           tasks={tasks}
         />
