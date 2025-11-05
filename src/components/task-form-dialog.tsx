@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm, useFieldArray, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { Calendar as CalendarIcon, Plus, Trash2, X, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -70,13 +70,14 @@ const daysOfWeek = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Sat
 type TaskFormDialogProps = {
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
-  onGenerateSchedule: (tasks: Task[]) => void;
+  onGenerateSchedule: (tasks: Task[], updatedTaskId?: string) => void;
   isGenerating: boolean;
   existingTasks: Task[];
   onRemoveTask: (taskId: string) => void;
+  taskToEdit: Task | null;
 };
 
-export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenerating, existingTasks, onRemoveTask }: TaskFormDialogProps) {
+export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenerating, existingTasks, onRemoveTask, taskToEdit }: TaskFormDialogProps) {
   const [tasks, setTasks] = useState<Task[]>([]);
   
   const form = useForm<TaskFormValues>({
@@ -84,19 +85,47 @@ export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenera
     defaultValues,
   });
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields, append, remove, replace } = useFieldArray({
     control: form.control,
     name: "availability",
   });
 
+  const isEditMode = taskToEdit !== null;
+
+  useEffect(() => {
+    if (isEditMode) {
+      form.reset({
+        name: taskToEdit.name,
+        priority: taskToEdit.priority,
+        deadline: taskToEdit.deadline ? parseISO(taskToEdit.deadline) : undefined,
+      });
+      replace(taskToEdit.availability);
+    } else {
+      form.reset(defaultValues);
+      replace([{ day: "Monday", startTime: "09:00", endTime: "17:00" }]);
+    }
+  }, [taskToEdit, isEditMode, form, replace]);
+
+
   const onSubmit = (data: TaskFormValues) => {
-    const newTask: Task = {
-      ...data,
-      id: crypto.randomUUID(),
-      deadline: data.deadline ? format(data.deadline, "yyyy-MM-dd") : undefined,
-    };
-    setTasks(currentTasks => [...currentTasks, newTask]);
-    form.reset(defaultValues);
+    if (isEditMode) {
+      const updatedTask: Task = {
+        ...taskToEdit,
+        ...data,
+        deadline: data.deadline ? format(data.deadline, "yyyy-MM-dd") : undefined,
+      };
+      // We don't add to the temporary `tasks` list, we call the main generation function directly
+      onGenerateSchedule([updatedTask], updatedTask.id);
+      setIsOpen(false);
+    } else {
+      const newTask: Task = {
+        ...data,
+        id: crypto.randomUUID(),
+        deadline: data.deadline ? format(data.deadline, "yyyy-MM-dd") : undefined,
+      };
+      setTasks(currentTasks => [...currentTasks, newTask]);
+      form.reset(defaultValues);
+    }
   };
 
   const handleRemoveTaskFromList = (taskId: string) => {
@@ -118,16 +147,16 @@ export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenera
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle>Add Tasks and Availability</DialogTitle>
+          <DialogTitle>{isEditMode ? 'Edit Task' : 'Add Tasks and Availability'}</DialogTitle>
           <DialogDescription>
-            Add new tasks or see your existing ones. When ready, click "Generate Schedule".
+            {isEditMode ? 'Update the details for this task and regenerate the schedule.' : 'Add new tasks or see your existing ones. When ready, click "Generate Schedule".'}
           </DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 py-4 overflow-hidden min-h-0">
           <Form {...form}>
             <ScrollArea className="pr-4">
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 flex flex-col">
-                <h3 className="text-lg font-semibold">New Task Details</h3>
+                <h3 className="text-lg font-semibold">{isEditMode ? 'Task Details' : 'New Task Details'}</h3>
                   <FormField control={form.control} name="name" render={({ field }) => (
                       <FormItem><FormLabel>Task Name</FormLabel><FormControl><Input placeholder="e.g., Study Calculus" {...field} /></FormControl><FormMessage /></FormItem>
                   )} />
@@ -143,7 +172,7 @@ export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenera
                   <FormField control={form.control} name="priority" render={({ field }) => (
                     <FormItem>
                       <FormLabel>Priority</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select priority" />
@@ -168,7 +197,7 @@ export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenera
                                     control={form.control}
                                     name={`availability.${index}.day`}
                                     render={({ field }) => (
-                                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                      <Select onValueChange={field.onChange} value={field.value}>
                                         <SelectTrigger><SelectValue placeholder="Day" /></SelectTrigger>
                                         <SelectContent>{daysOfWeek.map(day => <SelectItem key={day} value={day}>{day}</SelectItem>)}</SelectContent>
                                       </Select>
@@ -184,7 +213,7 @@ export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenera
                       <FormMessage>{form.formState.errors.availability?.message || form.formState.errors.availability?.root?.message}</FormMessage>
                   </div>
 
-                <Button type="submit" className="mt-auto">Add Task to List</Button>
+                <Button type="submit" className="mt-auto">{isEditMode ? 'Update Task & Regenerate' : 'Add Task to List'}</Button>
               </form>
             </ScrollArea>
           </Form>
@@ -242,7 +271,7 @@ export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenera
         </div>
 
         <DialogFooter>
-          <Button
+          {!isEditMode && <Button
             onClick={handleGenerateClick}
             disabled={(tasks.length === 0 && existingTasks.length === 0) || isGenerating}
             size="lg"
@@ -250,7 +279,7 @@ export function TaskFormDialog({ isOpen, setIsOpen, onGenerateSchedule, isGenera
           >
             {isGenerating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Generate Schedule ({tasks.length + existingTasks.length} {tasks.length + existingTasks.length === 1 ? 'task' : 'tasks'})
-          </Button>
+          </Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>

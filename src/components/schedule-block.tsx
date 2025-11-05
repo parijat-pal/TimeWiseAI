@@ -4,12 +4,13 @@ import type { CSSProperties } from 'react';
 import type { ScheduleItem } from '@/lib/types';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
-import { Wand2 } from 'lucide-react';
+import { Pencil, Wand2 } from 'lucide-react';
 
 type ScheduleBlockProps = {
   item: ScheduleItem;
   style: CSSProperties;
   onRegenerate: () => void;
+  onEdit: () => void;
 };
 
 const themeColors = [
@@ -28,7 +29,7 @@ const stringToColorIndex = (str: string) => {
   return Math.abs(hash % themeColors.length);
 };
 
-export function ScheduleBlock({ item, style, onRegenerate }: ScheduleBlockProps) {
+export function ScheduleBlock({ item, style, onRegenerate, onEdit }: ScheduleBlockProps) {
   const color = themeColors[stringToColorIndex(item.taskName)];
   
   const blockStyle: CSSProperties = {
@@ -56,9 +57,14 @@ export function ScheduleBlock({ item, style, onRegenerate }: ScheduleBlockProps)
               Scheduled on {item.day} from {item.startTime} to {item.endTime}.
             </p>
           </div>
-          <Button onClick={onRegenerate} variant="outline">
-            <Wand2 className="mr-2 h-4 w-4" /> Regenerate with AI
-          </Button>
+          <div className="grid grid-cols-2 gap-2">
+            <Button onClick={onEdit} variant="outline">
+              <Pencil className="mr-2 h-4 w-4" /> Edit Task
+            </Button>
+            <Button onClick={onRegenerate} variant="outline">
+              <Wand2 className="mr-2 h-4 w-4" /> Regenerate
+            </Button>
+          </div>
         </div>
       </PopoverContent>
     </Popover>

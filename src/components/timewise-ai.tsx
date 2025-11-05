@@ -17,23 +17,33 @@ export function TimeWiseAI() {
   const [schedule, setSchedule] = useState<ScheduleItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [taskToEdit, setTaskToEdit] = useState<Task | null>(null);
   const { toast } = useToast();
 
   const placeholderImage = PlaceHolderImages.find(p => p.id === 'schedule-placeholder');
 
-  const handleGenerateSchedule = async (newTasks: Task[]) => {
+  const handleGenerateSchedule = async (newOrUpdatedTasks: Task[], updatedTaskId?: string) => {
     setIsLoading(true);
-
-    const allTasks = [...tasks, ...newTasks];
+  
+    let allTasks: Task[];
+  
+    if (updatedTaskId) {
+      // This is an update, replace the old task with the updated one
+      allTasks = tasks.map(t => t.id === updatedTaskId ? newOrUpdatedTasks[0] : t);
+    } else {
+      // This is for adding new tasks
+      allTasks = [...tasks, ...newOrUpdatedTasks];
+    }
+  
     setTasks(allTasks);
-
+  
     const result = await generateScheduleAction(allTasks);
     
     if (result.success && result.schedule) {
       setSchedule(result.schedule);
       toast({
         title: "Success!",
-        description: "Your new schedule has been generated.",
+        description: updatedTaskId ? "Your schedule has been updated." : "Your new schedule has been generated.",
         variant: "default",
       });
     } else {
@@ -45,6 +55,7 @@ export function TimeWiseAI() {
     }
     setIsLoading(false);
     setIsDialogOpen(false);
+    setTaskToEdit(null);
   };
   
   const handleRegenerateBlock = async (blockToRegen: ScheduleItem) => {
@@ -70,8 +81,23 @@ export function TimeWiseAI() {
   };
 
   const handleAddTaskClick = () => {
+    setTaskToEdit(null);
     setIsDialogOpen(true);
   }
+
+  const handleEditBlock = (blockToEdit: ScheduleItem) => {
+    const task = tasks.find(t => t.name === blockToEdit.taskName);
+    if (task) {
+      setTaskToEdit(task);
+      setIsDialogOpen(true);
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not find the original task to edit.",
+      });
+    }
+  };
 
   const handleLogout = () => {
     // No-op
@@ -92,6 +118,7 @@ export function TimeWiseAI() {
         isGenerating={isLoading}
         existingTasks={tasks}
         onRemoveTask={handleRemoveTask}
+        taskToEdit={taskToEdit}
       />
 
       <main className="flex-grow p-4 md:p-8">
@@ -99,6 +126,7 @@ export function TimeWiseAI() {
           <ScheduleView 
             schedule={schedule} 
             onRegenerateBlock={handleRegenerateBlock} 
+            onEditBlock={handleEditBlock}
             isLoading={isLoading}
           />
         ) : (

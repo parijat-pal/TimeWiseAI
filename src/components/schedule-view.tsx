@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from 'react';
-import type { ScheduleItem } from "@/lib/types";
+import type { ScheduleItem, Task } from "@/lib/types";
 import { ScheduleBlock } from "./schedule-block";
 import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
@@ -9,6 +9,7 @@ import { Loader2 } from 'lucide-react';
 type ScheduleViewProps = {
   schedule: ScheduleItem[];
   onRegenerateBlock: (block: ScheduleItem) => void;
+  onEditBlock: (block: ScheduleItem) => void;
   isLoading: boolean;
 };
 
@@ -25,7 +26,7 @@ const timeToGridRow = (time: string): number => {
   return row;
 };
 
-export function ScheduleView({ schedule, onRegenerateBlock, isLoading }: ScheduleViewProps) {
+export function ScheduleView({ schedule, onRegenerateBlock, onEditBlock, isLoading }: ScheduleViewProps) {
   const gridStyle = useMemo(() => ({
     gridTemplateRows: `repeat(${timeSlots.length * 2 - 1}, minmax(25px, 1fr))`,
     gridTemplateColumns: '50px repeat(7, 1fr)',
@@ -87,6 +88,7 @@ export function ScheduleView({ schedule, onRegenerateBlock, isLoading }: Schedul
                 gridRowEnd: endRow,
               }}
               onRegenerate={() => onRegenerateBlock(item)}
+              onEdit={() => onEditBlock(item)}
             />
           );
         })}
